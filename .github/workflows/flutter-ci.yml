@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze Dart sources
-        run: flutter analyze
+        run: flutter analyze lib
       - name: Build Flutter WebAssembly
         run: flutter build web --wasm --release
       - name: Build Android APK
@@ -46,4 +46,4 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

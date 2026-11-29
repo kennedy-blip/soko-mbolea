@@ -1,0 +1,49 @@
+name: Flutter CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and web platform scaffolding
+        run: flutter create --platforms=android,web --project-name soko_mbolea .
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze Dart sources
+        run: flutter analyze
+      - name: Build Flutter WebAssembly
+        run: flutter build web --wasm --release
+      - name: Build Android APK
+        run: flutter build apk --release
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sokombolea-web
+          path: build/web/
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sokombolea-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish latest APK release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Latest Android build
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}

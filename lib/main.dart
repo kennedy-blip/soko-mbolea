@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'dart:ui';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
 
 Future<void> main() async {
@@ -92,7 +94,7 @@ class _SokoMboleaAppState extends State<SokoMboleaApp> {
     ));
   }
   Widget _pageTitle(String title,String subtitle)=>Padding(padding:const EdgeInsets.only(bottom:16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:27,fontWeight:FontWeight.w800)),const SizedBox(height:4),Text(subtitle,style:TextStyle(color:Theme.of(context).hintColor))]));
-  Widget _glass(Widget child)=>ClipRRect(borderRadius:BorderRadius.circular(19),child:Container(width:double.infinity,padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Theme.of(context).cardTheme.color,borderRadius:BorderRadius.circular(19),border:Border.all(color:Theme.of(context).dividerColor.withValues(alpha:.15))),child:child));
+  Widget _glass(Widget child)=>ClipRRect(borderRadius:BorderRadius.circular(19),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:14,sigmaY:14),child:Container(width:double.infinity,padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Theme.of(context).cardTheme.color?.withValues(alpha:.82),borderRadius:BorderRadius.circular(19),border:Border.all(color:Theme.of(context).dividerColor.withValues(alpha:.15))),child:child)));
   Widget _metric(String title,String value,IconData icon,Color color)=>_glass(Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Icon(icon,color:color),const SizedBox(height:9),FittedBox(child:Text(value,style:const TextStyle(fontSize:19,fontWeight:FontWeight.w800))),Text(title,style:const TextStyle(fontSize:12))]));
   Widget _inputs()=>ListView(padding:const EdgeInsets.all(18),children:[
     _pageTitle('Store overview','Monitor stock, batches and expiry exposure.'),
@@ -128,10 +130,7 @@ class _SokoMboleaAppState extends State<SokoMboleaApp> {
     ])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Save'))])));
     if(ok==true&&n.text.trim().isNotEmpty&&b.text.trim().isNotEmpty){lots.insert(0,Lot(id:DateTime.now().microsecondsSinceEpoch.toString(),name:n.text.trim(),category:cat,batch:b.text.trim(),qty:double.tryParse(q.text)??0,unit:'unit',price:double.tryParse(p.text)??0,expiry:exp));await _save();setState((){});}
   }
-  Widget _estimator(){
-    final acres=TextEditingController(text:'2'),seed=TextEditingController(text:'10'),fert=TextEditingController(text:'2'),seedPrice=TextEditingController(text:'650'),fertPrice=TextEditingController(text:'4500');
-    return _EstimatorPage(fmt:fmt,glass:_glass,title:_pageTitle);
-  }
+  Widget _estimator()=>_EstimatorPage(fmt:fmt,glass:_glass,title:_pageTitle);
   Widget _credit()=>_CreditPage(farmers:farmers,fmt:fmt,glass:_glass,title:_pageTitle,onChanged:()async{await _save();setState((){});},admin:admin);
   Widget _settings()=>ListView(padding:const EdgeInsets.all(18),children:[
     _pageTitle('Settings & APK center','Manage access, appearance and local data.'),
@@ -155,7 +154,7 @@ class _SokoMboleaAppState extends State<SokoMboleaApp> {
       const Text('Android APK',style:TextStyle(fontWeight:FontWeight.bold,fontSize:17)),
       const SizedBox(height:6),const Text('After the first successful GitHub Actions release, download the latest Android package.'),
       const SizedBox(height:10),SelectableText('https://github.com/kennedy-blip/soko-mbolea/releases/download/android-latest/app-release.apk'),
-      const SizedBox(height:8),FilledButton.icon(onPressed:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Open the APK release link above in your browser.'))),icon:const Icon(Icons.android),label:const Text('APK release link')),
+      const SizedBox(height:8),FilledButton.icon(onPressed:()async{final uri=Uri.parse('https://github.com/kennedy-blip/soko-mbolea/releases/download/android-latest/app-release.apk');await launchUrl(uri,mode:LaunchMode.externalApplication);},icon:const Icon(Icons.android),label:const Text('Download Android APK')),
     ])),
     const SizedBox(height:12),const Text('Dosage rates are editable planning examples. Confirm soil tests, product labels and local agronomist guidance before application.',style:TextStyle(fontSize:12)),
   ]);

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "flutter build web --wasm --release",
+  "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "build/web",
   "cleanUrls": true,
   "trailingSlash": false,
